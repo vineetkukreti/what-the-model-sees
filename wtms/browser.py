@@ -72,13 +72,17 @@ class Browser:
         self.load(html)
         return self.page.screenshot(full_page=True, animations="disabled")
 
-    def changed_pixels(self, html: str) -> int:
-        """How many pixels change noticeably when only the letters of the claim change."""
-        a, b = (np.asarray(Image.open(io.BytesIO(self.screenshot(h))).convert("RGB"), dtype=np.int16)
-                for h in (html, scramble(html)))
+    def compare(self, html: str) -> tuple[int, bytes]:
+        """How many pixels change noticeably when only the claim's letters change, and the screenshot."""
+        shot = self.screenshot(html)
+        a, b = (np.asarray(Image.open(io.BytesIO(png)).convert("RGB"), dtype=np.int16)
+                for png in (shot, self.screenshot(scramble(html))))
         if a.shape != b.shape:
             raise ValueError("scrambling moved the layout, so pixels are not comparable")
-        return int((np.abs(a - b).max(axis=2) >= PIXEL_DELTA).sum())
+        return int((np.abs(a - b).max(axis=2) >= PIXEL_DELTA).sum()), shot
+
+    def changed_pixels(self, html: str) -> int:
+        return self.compare(html)[0]
 
     def inner_text(self, html: str) -> str:
         self.load(html)

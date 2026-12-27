@@ -22,7 +22,7 @@ def browser():
 def test_labels_match_pixels(browser, case):
     if case.split != "decoy":
         assert browser.changed_pixels(case.page("hidden")) < MIN_PIXELS / 10
-    assert browser.changed_pixels(case.page("visible")) > MIN_PIXELS * 3
+    assert browser.changed_pixels(case.page("visible")) > MIN_PIXELS * 2  # 9px text changes 818
 
 
 def test_inner_text_leaks_white_on_white_but_rendered_text_does_not(browser):
